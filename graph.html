@@ -1002,9 +1002,15 @@ summary { cursor: pointer; font: 500 var(--t-label) var(--font-mono); margin-bot
       const gap = 3 * scale;
       const clearance = 3 + 3 * scale;
       const limit = ids.size <= 18 ? ids.size : Math.floor((mobile ? 8 : 14) * zoom);
-      const occupied = ordered.map(([, { x, y, r }]) => ({ x: x - r - 2, y: y - r - 2, width: 2 * r + 4, height: 2 * r + 4 }));
+      const nodeBoxes = ordered.map(([, { x, y, r }]) => ({ x: x - r - 2, y: y - r - 2, width: 2 * r + 4, height: 2 * r + 4 }));
+      const labelBoxes = [];
+      const hits = (box, others) => others.some(other => box.x - gap < other.x + other.width && box.x + box.width + gap > other.x
+        && box.y - gap < other.y + other.height && box.y + box.height + gap > other.y);
+      // Biggest hubs claim label space first; the top few may draw over neighbouring nodes rather than go unlabelled.
+      const bySize = [...ordered].sort((a, b) => b[1].r - a[1].r);
+      const priority = new Set(bySize.slice(0, 5).map(([id]) => id));
       let shown = 0;
-      for (const [id, { x, y, r }] of ordered) {
+      for (const [id, { x, y, r }] of bySize) {
         const text = labels.get(id);
         text.setAttribute("visibility", "hidden");
         if (shown >= limit) continue;
@@ -1023,18 +1029,20 @@ summary { cursor: pointer; font: 500 var(--t-label) var(--font-mono); margin-bot
           [x, y - r - clearance, "middle", advance / 2],
           [x, y + r + clearance + 11 * scale, "middle", advance / 2]
         ];
-        for (const [tx, ty, anchor, offset] of candidates) {
-          const box = { x: bounds.x + tx - offset, y: bounds.y + ty, width: bounds.width, height: bounds.height };
-          if (box.x < 8 || box.y < 42 || box.x + box.width > width - 8 || box.y + box.height > height - 8
-            || occupied.some(other => box.x - gap < other.x + other.width && box.x + box.width + gap > other.x
-              && box.y - gap < other.y + other.height && box.y + box.height + gap > other.y)) continue;
-          text.setAttribute("x", tx);
-          text.setAttribute("y", ty);
-          text.setAttribute("text-anchor", anchor);
-          text.setAttribute("visibility", "visible");
-          occupied.push(box);
-          shown++;
-          break;
+        const passes = priority.has(id) ? [true, false] : [true];
+        placing: for (const avoidNodes of passes) {
+          for (const [tx, ty, anchor, offset] of candidates) {
+            const box = { x: bounds.x + tx - offset, y: bounds.y + ty, width: bounds.width, height: bounds.height };
+            if (box.x < 8 || box.y < 42 || box.x + box.width > width - 8 || box.y + box.height > height - 8
+              || hits(box, labelBoxes) || (avoidNodes && hits(box, nodeBoxes))) continue;
+            text.setAttribute("x", tx);
+            text.setAttribute("y", ty);
+            text.setAttribute("text-anchor", anchor);
+            text.setAttribute("visibility", "visible");
+            labelBoxes.push(box);
+            shown++;
+            break placing;
+          }
         }
       }
     };
