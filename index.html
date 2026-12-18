@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Switzerland-Probashi | Story explorer</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d2925;
+      --muted: #718078;
+      --line: #e3e9e5;
+      --paper: #f5f7f4;
+      --card: #fff;
+      --green: #27765b;
+      --green-soft: #e8f3ed;
+      --orange: #bd7146;
+      --shadow: 0 8px 26px rgb(34 55 44 / 6%);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    .shell { max-width: 1440px; margin: auto; padding: 28px clamp(16px, 3vw, 42px) 48px; }
+    header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 24px; }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 7px 0 5px; font-size: clamp(26px, 4vw, 38px); letter-spacing: -.04em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 14px; }
+    .notice { max-width: 430px; padding: 12px 15px; border: 1px solid #e8d8c6; border-radius: 12px; color: #735539; background: #fff9f1; font-size: 12px; line-height: 1.5; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .metric { padding: 17px 19px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: var(--shadow); }
+    .metric-label { color: var(--muted); font-size: 12px; }
+    .metric-value { margin-top: 6px; font-size: 25px; font-weight: 750; letter-spacing: -.04em; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 7px; padding: 5px; width: fit-content; margin-bottom: 15px; border: 1px solid var(--line); border-radius: 12px; background: #edf1ed; }
+    .tab { padding: 9px 15px; border: 0; border-radius: 8px; color: var(--muted); background: transparent; cursor: pointer; font-size: 13px; font-weight: 700; }
+    a.tab { text-decoration: none; }
+    .tab.active { color: var(--ink); background: white; box-shadow: 0 2px 6px rgb(20 40 30 / 9%); }
+    .workspace { display: grid; grid-template-columns: 280px minmax(0, 1fr); align-items: start; gap: 16px; }
+    .sidebar, .main-card { border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
+    .sidebar { overflow: hidden; }
+    .side-head { padding: 17px 17px 12px; border-bottom: 1px solid var(--line); }
+    .side-head h2, .section-title { margin: 0; font-size: 15px; }
+    .side-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .story-list, .person-list { display: grid; gap: 2px; padding: 8px; }
+    .story-button, .person-button { display: flex; justify-content: space-between; gap: 10px; align-items: center; width: 100%; padding: 11px 10px; border: 0; border-radius: 9px; text-align: left; background: transparent; cursor: pointer; }
+    .story-button:hover, .person-button:hover { background: #f4f7f4; }
+    .story-button.active, .person-button.active { color: var(--green); background: var(--green-soft); }
+    .story-name, .person-name { font-size: 12px; font-weight: 700; }
+    .story-count, .person-count { flex: 0 0 auto; color: var(--muted); font-size: 11px; }
+    .main-card { min-height: 540px; padding: clamp(16px, 2.4vw, 26px); }
+    .main-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .section-title { font-size: 19px; letter-spacing: -.02em; }
+    .section-description { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .toolbar { display: grid; grid-template-columns: minmax(180px, 1fr) 150px 150px 145px; gap: 8px; margin-bottom: 18px; }
+    .field { min-width: 0; padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px; outline: none; background: #fff; color: var(--ink); font-size: 12px; }
+    .field:focus { border-color: #80ae98; box-shadow: 0 0 0 3px rgb(39 118 91 / 10%); }
+    .timeline { margin: 0 0 19px; padding: 14px 15px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfb; }
+    .timeline-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+    .timeline-head strong { font-size: 12px; }
+    .timeline-head span { color: var(--muted); font-size: 10px; }
+    .months { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); align-items: end; gap: 7px; height: 82px; }
+    .month { display: flex; flex-direction: column; justify-content: end; align-items: center; height: 100%; gap: 5px; }
+    .bar-wrap { display: flex; align-items: end; width: 100%; height: 58px; }
+    .bar { width: 100%; min-height: 2px; border-radius: 5px 5px 2px 2px; background: linear-gradient(180deg, #72af8b, #27765b); }
+    .month-label { color: var(--muted); font-size: 9px; white-space: nowrap; }
+    .feed-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 4px 0 10px; }
+    .feed-head strong { font-size: 13px; }
+    .feed-head span { color: var(--muted); font-size: 11px; }
+    .posts { display: grid; gap: 10px; }
+    .post { padding: 15px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .post-meta { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
+    .signature { color: var(--green); font-size: 12px; font-weight: 750; }
+    .post-date { color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .post-text { margin: 10px 0 12px; font-family: "Noto Sans Bengali", "Nirmala UI", "Segoe UI", sans-serif; font-size: 14px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .post-text.clamped { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+    .post-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid #f0f3f0; padding-top: 10px; }
+    .stats { display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 10px; }
+    .link-button { padding: 0; border: 0; color: var(--green); background: none; cursor: pointer; font-size: 11px; font-weight: 700; text-decoration: none; }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+    .chip { padding: 4px 7px; border-radius: 999px; color: #527060; background: #edf5ef; font-size: 9px; }
+    .empty { padding: 36px 15px; text-align: center; color: var(--muted); font-size: 13px; }
+    .cast-layout { display: grid; grid-template-columns: minmax(200px, .75fr) minmax(0, 1.25fr); gap: 15px; }
+    .cast-box { padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+    .cast-box h3 { margin: 0 0 4px; font-size: 13px; }
+    .cast-box p { margin: 0 0 13px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .connections { display: grid; gap: 7px; }
+    .connection { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 10px; border-radius: 9px; background: #f6f8f6; }
+    .connection strong { font-size: 12px; }
+    .connection span { color: var(--muted); font-size: 10px; }
+    button.connection { width: 100%; border: 0; cursor: pointer; text-align: left; }
+    button.connection:hover, button.connection[aria-pressed="true"] { background: var(--green-soft); }
+    .evidence { margin: 10px 0; padding-left: 10px; border-left: 3px solid var(--green); color: var(--green); font-size: 13px; overflow-wrap: anywhere; }
+    .more { margin-top: 15px; }
+    .footer-note { margin: 16px 2px 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .loading { padding: 70px 20px; text-align: center; color: var(--muted); font-size: 13px; }
+    .error { padding: 24px; border: 1px solid #f1c8c0; border-radius: 12px; color: #8d392f; background: #fff7f5; font-size: 13px; line-height: 1.6; }
+
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 230px minmax(0, 1fr); }
+      .toolbar { grid-template-columns: 1fr 1fr; }
+      .notice { max-width: 330px; }
+    }
+    @media (max-width: 650px) {
+      .shell { padding-top: 20px; }
+      header { flex-direction: column; }
+      .notice { max-width: none; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar { order: 0; }
+      .story-list, .person-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .main-card { min-height: 400px; }
+      .cast-layout { grid-template-columns: 1fr; }
+      .months { gap: 3px; }
+      .month-label { font-size: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <div class="eyebrow">A dataset explorer</div>
+        <h1>Stories &amp; characters</h1>
+        <p class="subtitle">Switzerland-Probashi Facebook posts · March–December 2026</p>
+      </div>
+      <div class="notice"><strong>Exploratory, not verified:</strong> story groups use keyword rules. Links show mentions or family claims in satirical posts, not verified real-world relationships.</div>
+    </header>
+
+    <section class="metrics" aria-label="Dataset summary">
+      <div class="metric"><div class="metric-label">Posts in dataset</div><div class="metric-value" id="post-count">—</div></div>
+      <div class="metric"><div class="metric-label">Entities &amp; signatures</div><div class="metric-value" id="person-count">—</div></div>
+      <div class="metric"><div class="metric-label">Storyline filters</div><div class="metric-value" id="story-count">—</div></div>
+      <div class="metric"><div class="metric-label">Date span</div><div class="metric-value" id="date-span">—</div></div>
+    </section>
+
+    <nav class="tabs" aria-label="Explorer views">
+      <button class="tab active" data-view="stories">Stories</button>
+      <button class="tab" data-view="cast">Cast &amp; connections</button>
+      <button class="tab" data-view="posts">All posts</button>
+      <a class="tab" href="./graph.html">Graph</a>
+    </nav>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <div class="side-head">
+          <h2 id="side-title">Storylines</h2>
+          <p id="side-description">Keyword-based starting points. A post may fit more than one.</p>
+        </div>
+        <div id="side-list" class="story-list"></div>
+      </aside>
+      <main class="main-card">
+        <div id="main-content" class="loading">Loading posts…</div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const DATA_URL = "./data/explorer.json";
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const FAMILY_TYPES = new Set(["Parent of", "Child of", "Spouse of"]);
+    const state = { posts: [], entities: [], relationships: [], stories: [], selectedStory: "all", selectedEntity: "", view: "stories", query: "", from: "", to: "", sort: "recent", selectedPost: "", selectedLink: null, limit: 40 };
+
+    const normalize = value => String(value || "").normalize("NFC").replace(/[\u200b-\u200f\uFEFF]/g, "").toLocaleLowerCase();
+    const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    const shortDate = value => {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? "Unknown date" : date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+    };
+    const entityName = id => state.entities.find(item => item.id === id)?.name || id;
+
+    function renderSidebar() {
+      const side = document.getElementById("side-list");
+      const title = document.getElementById("side-title");
+      const description = document.getElementById("side-description");
+      if (state.view === "cast") {
+        title.textContent = "Entities & signatures";
+        description.textContent = "Select a persona, place, organization or other reference.";
+        side.className = "person-list";
+        side.innerHTML = state.entities.map(entity => `<button class="person-button ${state.selectedEntity === entity.id ? "active" : ""}" data-person="${escapeHtml(entity.id)}"><span class="person-name">${escapeHtml(entity.name)}</span><span class="person-count">${escapeHtml(entity.type)}</span></button>`).join("");
+        side.querySelectorAll("[data-person]").forEach(button => button.addEventListener("click", () => {
+          state.selectedEntity = button.dataset.person;
+          state.selectedLink = null;
+          state.selectedPost = "";
+          state.limit = 40;
+          render();
+        }));
+      } else {
+        title.textContent = state.view === "posts" ? "Browse posts" : "Storylines";
+        description.textContent = state.view === "posts" ? "Choose a keyword group or browse everything." : "Keyword-based starting points. A post may fit more than one.";
+        side.className = "story-list";
+        const items = [{ id: "all", name: "All posts", count: state.posts.length }, ...state.stories];
+        side.innerHTML = items.map(story => {
+          return `<button class="story-button ${state.selectedStory === story.id ? "active" : ""}" data-story="${escapeHtml(story.id)}"><span class="story-name">${escapeHtml(story.name)}</span><span class="story-count">${story.count}</span></button>`;
+        }).join("");
+        side.querySelectorAll("[data-story]").forEach(button => button.addEventListener("click", () => {
+          state.selectedStory = button.dataset.story;
+          state.view = state.view === "posts" ? "posts" : "stories";
+          state.selectedPost = "";
+          state.limit = 40;
+          render();
+        }));
+      }
+    }
+
+    function filteredPosts() {
+      const query = normalize(state.query);
+      const evidence = state.selectedLink && new Set(state.selectedLink.evidence.map(item => item.postId));
+      const posts = state.posts.filter(post => {
+        if (state.view === "cast") {
+          return evidence ? evidence.has(post.postId) : post.speaker === state.selectedEntity || post.entities.includes(state.selectedEntity);
+        }
+        const date = String(post.time || "").slice(0, 10);
+        const body = normalize(post.text);
+        if (state.selectedStory !== "all" && !post.stories.includes(state.selectedStory)) return false;
+        if (query && !body.includes(query)) return false;
+        if (state.from && date < state.from) return false;
+        if (state.to && date > state.to) return false;
+        return true;
+      });
+      posts.sort(state.sort === "popular"
+        ? (a, b) => (Number(b.likes) || 0) - (Number(a.likes) || 0)
+        : (a, b) => state.sort === "oldest"
+          ? String(a.time || "").localeCompare(String(b.time || ""))
+          : String(b.time || "").localeCompare(String(a.time || "")));
+      return posts;
+    }
+
+    function renderTimeline(posts) {
+      const buckets = new Map();
+      for (const post of posts) {
+        const date = new Date(post.time);
+        if (Number.isNaN(date.getTime())) continue;
+        const key = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+        buckets.set(key, (buckets.get(key) || 0) + 1);
+      }
+      const allMonths = [];
+      const first = new Date("2026-03-01T00:00:00Z");
+      const last = new Date("2026-12-01T00:00:00Z");
+      for (let date = new Date(first); date <= last; date.setUTCMonth(date.getUTCMonth() + 1)) {
+        const key = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+        allMonths.push({ key, label: MONTHS[date.getUTCMonth()], count: buckets.get(key) || 0 });
+      }
+      const max = Math.max(1, ...allMonths.map(month => month.count));
+      return `<section class="timeline"><div class="timeline-head"><strong>Story timeline</strong><span>Posts per month in the current selection</span></div><div class="months">${allMonths.map(month => `<div class="month" title="${month.label}: ${month.count} posts"><div class="bar-wrap"><div class="bar" style="height:${Math.max(3, month.count / max * 58)}px;opacity:${month.count ? 1 : .16}"></div></div><span class="month-label">${month.label}</span></div>`).join("")}</div></section>`;
+    }
+
+    function postCard(post) {
+      const open = state.selectedPost === post.postId;
+      const excerpts = state.view === "cast" && state.selectedLink
+        ? state.selectedLink.evidence.find(item => item.postId === post.postId)?.excerpts || [] : [];
+      const storyChips = state.stories.filter(story => post.stories.includes(story.id)).map(story => `<span class="chip">${escapeHtml(story.name)}</span>`).join("");
+      const signature = post.signature;
+      const originalText = post.text || "(No text)";
+      const displayText = open ? originalText : post.body || originalText;
+      return `<article class="post">
+        <div class="post-meta"><span class="signature">${escapeHtml(signature || "Unsigned post")}</span><time class="post-date">${escapeHtml(shortDate(post.time))}</time></div>
+        ${excerpts.map(excerpt => `<blockquote class="evidence" lang="bn">${escapeHtml(excerpt)}</blockquote>`).join("")}
+        <div class="post-text ${open ? "" : "clamped"}" lang="bn" dir="auto">${escapeHtml(displayText)}</div>
+        <div class="post-actions"><div class="stats"><span>♥ ${Number(post.likes || 0).toLocaleString()}</span><span>◌ ${Number(post.comments || 0).toLocaleString()}</span><span>↗ ${Number(post.shares || 0).toLocaleString()}</span></div><button class="link-button" data-open="${escapeHtml(post.postId)}">${open ? "Collapse" : "View full post"}</button>${/^https:\/\/(?:www\.)?facebook\.com\//i.test(post.url) ? `<a class="link-button" href="${escapeHtml(post.url)}" target="_blank" rel="noopener noreferrer">Source ↗</a>` : ""}</div>
+        ${storyChips ? `<div class="chips">${storyChips}</div>` : ""}
+      </article>`;
+    }
+
+    function renderFeed(posts) {
+      return `<div class="posts">${posts.length ? posts.slice(0, state.limit).map(postCard).join("") : `<div class="empty">No posts match the current selection.</div>`}</div>
+        ${posts.length > state.limit ? `<button class="field more" data-more>Show more posts</button>` : ""}`;
+    }
+
+    function renderCast(posts) {
+      const selected = state.entities.find(item => item.id === state.selectedEntity);
+      if (!selected) return `<div class="empty">No entities extracted.</div>`;
+      const links = state.relationships.map((link, index) => ({ link, index }))
+        .filter(({ link }) => link.from === selected.id || link.to === selected.id)
+        .sort((a, b) => b.link.evidence.length - a.link.evidence.length);
+      const renderLinks = items => items.map(({ link, index }) => {
+        const other = link.from === selected.id ? link.to : link.from;
+        const label = link.type === "Co-mentioned"
+          ? `Co-mentioned with ${entityName(other)}`
+          : `${entityName(link.from)} · ${link.type.toLowerCase()} · ${entityName(link.to)}`;
+        return `<button class="connection" data-link="${index}" aria-pressed="${state.selectedLink === link}"><strong>${escapeHtml(label)}</strong><span>${link.evidence.length} posts</span></button>`;
+      }).join("");
+      const family = renderLinks(links.filter(({ link }) => FAMILY_TYPES.has(link.type)));
+      const connections = renderLinks(links.filter(({ link }) => !FAMILY_TYPES.has(link.type)));
+      const variants = [...new Set([...selected.aliases, ...selected.signatures])];
+      return `<div class="main-top"><div><h2 class="section-title">${escapeHtml(selected.name)}</h2><p class="section-description">${escapeHtml(selected.type)} · ${selected.signed} sign-offs · ${selected.mentioned} posts with body mentions</p></div></div>
+        <div class="cast-layout"><section class="cast-box">
+        ${variants.length ? `<p>Aliases and sign-offs: ${variants.map(escapeHtml).join(" · ")}</p>` : ""}
+        <h3>Family mentions</h3><p>Explicit in-story wording or a sign-off, not verified genealogy.</p>
+        <div class="connections">${family || "<p>No supported family links in the index.</p>"}</div>
+        <h3>Other connections</h3><p>Click a connection to see exactly what the posts say.</p>
+        <div class="connections">${connections || "<p>No indexed connections.</p>"}</div></section>
+        <section><div class="feed-head"><strong>${state.selectedLink ? "Evidence posts" : "Related posts"} (${posts.length})</strong>${state.selectedLink ? `<button class="link-button" data-clear-link>Show all related posts</button>` : ""}</div>${renderFeed(posts)}</section></div>`;
+    }
+
+    function renderMain(posts) {
+      const main = document.getElementById("main-content");
+      if (state.view === "cast") {
+        main.innerHTML = renderCast(posts);
+      } else {
+        const selected = state.stories.find(story => story.id === state.selectedStory);
+        const heading = selected ? selected.name : state.view === "posts" ? "All posts" : "Story explorer";
+        const description = selected
+          ? "Posts assigned to this group by the offline text rules. Matches are approximate."
+          : "Browse the source posts, filter by text or date, and open a post to see the full text.";
+        main.innerHTML = `<div class="main-top"><div><h2 class="section-title">${escapeHtml(heading)}</h2><p class="section-description">${escapeHtml(description)}</p></div></div>
+          <div class="toolbar">
+            <input id="search" class="field" type="search" placeholder="Search post text…" value="${escapeHtml(state.query)}" aria-label="Search post text">
+            <input id="from" class="field" type="date" value="${escapeHtml(state.from)}" aria-label="From date">
+            <input id="to" class="field" type="date" value="${escapeHtml(state.to)}" aria-label="To date">
+            <select id="sort" class="field" aria-label="Sort posts"><option value="recent" ${state.sort === "recent" ? "selected" : ""}>Newest first</option><option value="oldest" ${state.sort === "oldest" ? "selected" : ""}>Oldest first</option><option value="popular" ${state.sort === "popular" ? "selected" : ""}>Most liked</option></select>
+          </div>
+          ${renderTimeline(posts)}
+          <div class="feed-head"><strong>Source posts</strong><span>${posts.length.toLocaleString()} matching</span></div>
+          ${renderFeed(posts)}`;
+        const search = main.querySelector("#search");
+        const updateSearch = event => {
+          if (event.isComposing) return;
+          const { value, selectionStart, selectionEnd } = search;
+          state.query = value;
+          state.limit = 40;
+          render();
+          const next = document.querySelector("#search");
+          next.focus();
+          next.setSelectionRange(selectionStart, selectionEnd);
+        };
+        search.addEventListener("input", updateSearch);
+        search.addEventListener("compositionend", updateSearch);
+        for (const key of ["from", "to", "sort"]) {
+          main.querySelector(`#${key}`).addEventListener("change", event => {
+            state[key] = event.target.value;
+            state.limit = 40;
+            render();
+          });
+        }
+      }
+      const selectLink = link => {
+        state.selectedLink = link;
+        state.selectedPost = "";
+        state.limit = 40;
+        render();
+      };
+      main.querySelectorAll("[data-link]").forEach(button => button.addEventListener("click", () => selectLink(state.relationships[button.dataset.link])));
+      main.querySelector("[data-clear-link]")?.addEventListener("click", () => selectLink(null));
+      main.querySelector("[data-more]")?.addEventListener("click", () => {
+        state.limit += 40;
+        render();
+      });
+      main.querySelectorAll("[data-open]").forEach(button => button.addEventListener("click", () => {
+        state.selectedPost = state.selectedPost === button.dataset.open ? "" : button.dataset.open;
+        render();
+      }));
+    }
+
+    function render() {
+      renderSidebar();
+      const posts = filteredPosts();
+      renderMain(posts);
+    }
+
+    async function init() {
+      try {
+        const response = await fetch(DATA_URL);
+        if (!response.ok) throw new Error(`Could not load dataset (${response.status}).`);
+        const data = await response.json();
+        const { posts, entities, relationships, stories } = data;
+        state.posts = posts;
+        state.entities = entities.sort((a, b) => (b.mentioned + b.signed) - (a.mentioned + a.signed));
+        state.relationships = relationships;
+        state.stories = stories;
+        state.selectedEntity = state.entities[0]?.id || "";
+        const timestamps = posts.map(post => new Date(post.time).getTime()).filter(Number.isFinite);
+        document.getElementById("post-count").textContent = posts.length.toLocaleString();
+        document.getElementById("person-count").textContent = entities.length.toLocaleString();
+        document.getElementById("story-count").textContent = stories.length;
+        const span = timestamps.length
+          ? `${new Date(Math.min(...timestamps)).toLocaleDateString(undefined, { month: "short" })}–${new Date(Math.max(...timestamps)).toLocaleDateString(undefined, { month: "short" })}`
+          : "—";
+        document.getElementById("date-span").textContent = span;
+        document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => {
+          state.view = button.dataset.view;
+          state.selectedPost = "";
+          state.selectedLink = null;
+          state.limit = 40;
+          render();
+          document.querySelectorAll(".tab").forEach(tab => tab.classList.toggle("active", tab === button));
+        }));
+        render();
+      } catch (error) {
+        document.getElementById("main-content").innerHTML = `<div class="error"><strong>Unable to load the processed dataset.</strong><br>${escapeHtml(error.message)}<br><br>From the repository folder, run <code>python process_data.py</code> to rebuild the index, then serve it with <code>python -m http.server --bind 127.0.0.1 8000</code>.</div>`;
+      }
+    }
+    init();
+  </script>
+</body>
+</html>
